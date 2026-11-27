@@ -1,0 +1,4 @@
+student_id,course_id,clo_id,attendance_pct,num_mapped_assessments,avg_mapped_pct,min_mapped_pct,max_mapped_pct,weighted_mapped_pct,num_completed_assessments,coverage_ratio,clo_achieved
+Student1@gmail.com,BIO310,CLO-1,100.00,1,80.00,80.00,80.00,80.00,1,1.0000,1
+Student1@gmail.com,BIO310,CLO-2,100.00,0,0.00,0.00,0.00,0.00,0,0.0000,0
+Student1@gmail.com,BIO310,CLO-3,100.00,0,0.00,0.00,0.00,0.00,0,0.0000,0

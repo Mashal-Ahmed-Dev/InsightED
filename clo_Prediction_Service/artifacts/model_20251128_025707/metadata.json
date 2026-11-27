@@ -1,0 +1,23 @@
+{
+  "version_id": "model_20251128_025707",
+  "data_path": "D:\\Users\\Documents\\COMSATS\\BSE Semester 8\\Final Year Project II\\100 Implementation\\InsightEdProject100\\clo_Prediction_Service\\data\\ml_full_features_early_synth.csv",
+  "trained_at": "2025-11-28T02:57:12.387836",
+  "features": [
+    "attendance_pct",
+    "num_mapped_assessments",
+    "avg_mapped_pct",
+    "min_mapped_pct",
+    "max_mapped_pct",
+    "weighted_mapped_pct",
+    "num_completed_assessments",
+    "coverage_ratio"
+  ],
+  "metrics": {
+    "roc_auc": 0.856194765455711,
+    "average_precision": 0.8438191040031388,
+    "f1": 0.7989933941491035,
+    "positive_rate_val": 0.4965625,
+    "mean_predicted_proba": 0.49691333317887026,
+    "pr_curve_points": 3201
+  }
+}

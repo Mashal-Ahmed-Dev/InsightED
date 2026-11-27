@@ -1,0 +1,69 @@
+CLO Prediction Service - Analysis and Integration Guide
+
+1. Overview
+-------------
+The CLO Prediction Service is a dedicated FastAPI microservice designed to predict Course Learning Outcome (CLO) achievement for students based on various input features. The service leverages a machine learning logistic regression model to estimate the likelihood of CLO achievement and provides risk assessment and recommendations accordingly.
+
+2. Technical Architecture
+--------------------------
+- Framework: FastAPI (Python) for asynchronous API serving.
+- ML Model: Logistic Regression model serialized with joblib, loaded at service startup.
+- Data Processing: Utilizes pandas and numpy for data handling and preprocessing.
+- Model Artifacts: Model files, scaler, feature list, and version metadata are stored in an "artifacts" directory.
+- API Endpoints:
+  - GET "/" : Basic service info and health status.
+  - GET "/health": Service health and model loaded status.
+  - GET "/model/info": Returns metadata about the loaded model.
+  - POST "/predict": Accepts a single prediction request with student features.
+  - POST "/predict/batch": Accepts batch prediction requests for multiple students.
+- Middleware:
+  - CORS middleware allows frontend apps running at localhost ports 3000 and 5173 to communicate with this service.
+
+3. Key Files and Components
+----------------------------
+- app/main.py: FastAPI app definition, route setup, middleware setup, and app lifecycle events.
+- app/services/prediction_service.py: Core class PredictionService handles model loading, prediction logic, data preprocessing, and risk assessment.
+- app/model/schemas.py: Pydantic models defining request and response schemas for API data validation.
+- artifacts/: Contains ML model and related files (logreg_model.pkl, scaler.pkl, feature_list.json, version.json).
+
+4. How the Service Works
+-------------------------
+- On startup, the service loads the ML model, scaler, and feature list from artifacts.
+- Incoming prediction requests provide a dictionary of features representing student data.
+- Features are arranged into a DataFrame, numeric-validated, and scaled.
+- The model predicts the probability of CLO achievement.
+- A threshold check produces a binary prediction.
+- The service assesses risk level and generates corresponding recommendations based on probability ranges.
+- Responses include prediction results, probabilities, risk levels, recommendations, and optional IDs for student, course, and CLO.
+
+5. Data Schemas
+-----------------
+- PredictionRequest: Input format with features dictionary and optional student_id, course_id, clo_id.
+- BatchPredictionRequest: List of PredictionRequest for batch processing.
+- PredictionResponse: Output includes prediction boolean, probability float, risk level string, recommendation string, and optional IDs.
+- ModelInfo: Provides metadata such as model version, training date, performance metrics, threshold, and feature count.
+
+6. Integration with Current Project
+------------------------------------
+Frontend Integration:
+- The frontend can interact with this service using HTTP requests to the /predict and /predict/batch endpoints.
+- Ensure requests match the PredictionRequest schema, sending feature dictionaries with necessary student/course/clo identifiers as needed.
+- Use the CORS-enabled endpoints at http://localhost:8000 by default.
+- Handle the PredictionResponse to display prediction results, risk levels, and recommendations in the UI.
+
+Backend Integration:
+- Backend components can call these API endpoints to get predictions for students.
+- Calls can be made synchronously or asynchronously depending on backend design.
+- Alternatively, prediction logic could be directly integrated into the backend by importing the PredictionService class if tighter integration is desired, though this means managing model artifacts and dependencies within the backend service.
+- Ensure consistency in features and data formatting when sending prediction requests.
+
+7. Deployment and Usage Considerations
+---------------------------------------
+- Run the service using uvicorn on port 8000 (default).
+- Ensure the artifacts directory with model and scaler files is included and accessible.
+- The service relies on Python 3.12 and the specified dependencies in requirements.txt.
+- Monitor the /health endpoint to check model loaded status and service health.
+- Frontend apps should run on allowed origins or update CORS settings in main.py as needed.
+- Update the model artifacts and version files to retrain or improve prediction accuracy.
+
+This document provides a full understanding of the CLO Prediction Service and practical guidelines to integrate it seamlessly into your current frontend and backend architecture.

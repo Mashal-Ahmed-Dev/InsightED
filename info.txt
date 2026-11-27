@@ -1,0 +1,32 @@
+Authentication & Session Conflict Analysis
+
+Issue:
+When two different users (e.g., Master Admin and Regular Admin) log in on two different tabs of the same browser, "Insufficient Permissions" errors occur.
+
+Root Cause:
+The application's authentication mechanism relies on shared storage that cannot distinguish between different tabs in the same browser window for the same domain (e.g., localhost:3000).
+
+1.  Shared Cookies:
+    - The backend (backend/routes/authRoutes.js) sets an HTTP-only cookie named "token" upon login.
+    - Cookies are stored by the browser per domain. They are shared across ALL tabs open for that domain.
+    - When User A logs in on Tab 1, the "token" cookie is set to User A.
+    - When User B logs in on Tab 2, the "token" cookie is OVERWRITTEN with User B's token.
+    - When you return to Tab 1 and perform an action, the browser automatically sends the current cookie (which is now User B's).
+    - The backend verifies this token, identifies the user as User B, and checks permissions for User B.
+    - Since Tab 1's UI still thinks it is logged in as User A (Master Admin), it attempts actions that User B (Regular Admin) may not have permission for, resulting in a 403 Forbidden / Insufficient Permissions error.
+
+2.  Shared LocalStorage:
+    - The frontend (frontend/src/api/authApi.js) also stores the token in localStorage.
+    - Like cookies, localStorage is shared across all tabs and windows for the same origin (protocol, domain, and port).
+    - Updates in one tab affect the other tabs' storage state immediately.
+
+3.  Backend Priority:
+    - The backend middleware (middleware/auth.js) checks for the token in the following order:
+      const token = req.cookies?.token || req.headers.authorization?.replace("Bearer ", "");
+    - Because it checks `req.cookies?.token` first, the shared cookie will always take precedence over any header-based token, ensuring that the latest logged-in user effectively "owns" the session for all tabs.
+
+Conclusion:
+This behavior is expected for standard web applications using Cookies or LocalStorage. To support multiple concurrent users in the same browser, one would need to:
+- Use Incognito/Private windows for the second user.
+- Or use different browser profiles.
+- Or refactor the application to use `sessionStorage` (which is per-tab) AND remove the cookie-based authentication (or make it strictly fallback/ignored if a header is present), though `sessionStorage` is lost on tab close.
